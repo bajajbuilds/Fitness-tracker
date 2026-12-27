@@ -1,0 +1,66 @@
+/** weight: kg and reps. reps: reps only. time: seconds held. */
+export type Kind = 'weight' | 'reps' | 'time'
+export type Feel = 1 | 2 | 3
+
+export interface PlanExercise {
+  id: string
+  name: string
+  kind: Kind
+  sets: number
+  target: string
+  perSide?: boolean
+}
+export interface PlanDay {
+  id: string
+  name: string
+  exercises: PlanExercise[]
+}
+
+/** r is reps, or seconds when the exercise is timed. */
+export interface SetLog {
+  w: number | null
+  r: number | null
+  done: boolean
+}
+export interface ExerciseLog {
+  id: string
+  name: string
+  kind: Kind
+  target: string
+  perSide?: boolean
+  feel?: Feel
+  sets: SetLog[]
+}
+export interface Lift {
+  id: string
+  type: 'lift'
+  date: string // YYYY-MM-DD, local
+  started: number
+  dayId: string | null
+  title: string
+  minutes: number | null
+  hr: number | null
+  feel?: Feel
+  note: string
+  exercises: ExerciseLog[]
+}
+export interface Cardio {
+  id: string
+  type: 'cardio'
+  date: string
+  started: number
+  title: string
+  zones: number[] // minutes in zones 1 to 5
+  hr: number | null
+  feel?: Feel
+  note: string
+}
+export type Session = Lift | Cardio
+
+export interface Data {
+  version: 1
+  plan: PlanDay[]
+  sessions: Session[]
+  draft: Lift | null
+  rest: number
+}
