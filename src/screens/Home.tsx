@@ -3,7 +3,8 @@ import { Help } from '../Guide'
 import { Install } from '../Install'
 import { useStore } from '../store'
 import type { PlanDay, Session } from '../types'
-import { go, Tip } from '../ui'
+import { useAccount } from '../account'
+import { go, Icon, Tip } from '../ui'
 
 export const plate = (plan: PlanDay[], dayId: string | null) => {
   const i = plan.findIndex((d) => d.id === dayId)
@@ -46,6 +47,7 @@ function Barbell({ sessions, plan }: { sessions: Session[]; plan: PlanDay[] }) {
 export function Home() {
   const { data, update } = useStore()
   const { plan, sessions, draft } = data
+  const { linked, state } = useAccount()
   const thisWeek = sessions.filter((s) => weekOf(s.date) === weekOf(today())).sort((a, b) => a.date.localeCompare(b.date) || a.started - b.started)
   const lifts = thisWeek.filter((s) => s.type === 'lift').length
   const cardio = sum(thisWeek.map((s) => (s.type === 'cardio' && !isClass(s) ? cardioMinutes(s) : 0)))
@@ -60,7 +62,8 @@ export function Home() {
     <main className="home">
       <section className="week">
         <div>
-          <div className="top"><p>{longDate(today())}</p><Help /></div>
+          <div className="top"><p>{longDate(today())}</p>
+            <div><button type="button" className="help" onClick={() => go('/profile')}><Icon name="person" />{linked && state !== 'expired' ? 'Profile' : 'Log in'}</button><Help /></div></div>
           <h1>{lifts || cardio || classes
             ? [lifts && `${lifts} ${lifts === 1 ? 'workout' : 'workouts'}`, classes && `${classes} ${classes === 1 ? 'class' : 'classes'}`, cardio && `${cardio} min cardio`].filter(Boolean).join(', ') + ' this week'
             : 'Nothing logged yet this week'}</h1>

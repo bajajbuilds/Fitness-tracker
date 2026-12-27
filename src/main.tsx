@@ -5,9 +5,10 @@ import '@fontsource/barlow-condensed/latin-700.css'
 import './styles.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { AccountProvider } from './account'
 import { App } from './App'
 import { StoreProvider } from './store'
 
 createRoot(document.getElementById('root')!).render(
-  <StrictMode><StoreProvider><App /></StoreProvider></StrictMode>,
+  <StrictMode><StoreProvider><AccountProvider><App /></AccountProvider></StoreProvider></StrictMode>,
 )

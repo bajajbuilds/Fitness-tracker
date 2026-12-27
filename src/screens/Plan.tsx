@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { starterPlan, uid } from '../data'
+import { useAccount } from '../account'
 import { readBackup, today } from '../logic'
 import { Install } from '../Install'
 import { useStore } from '../store'
@@ -9,6 +10,7 @@ import { plate } from './Home'
 
 export function Plan() {
   const { data, update } = useStore()
+  const { linked } = useAccount()
   const [open, setOpen] = useState<string | null>(null)
   const [adding, setAdding] = useState<PlanDay | null>(null)
   const [removing, setRemoving] = useState<PlanDay | null>(null)
@@ -82,7 +84,7 @@ export function Plan() {
 
       <section className="backup">
         <h2>Backup</h2>
-        <p>Your log is stored on this device only. Save a copy now and then, and use it to move to a new phone.</p>
+        <p>{linked ? 'Your log is saved to your account. You can also keep a copy as a file.' : 'Your log is stored on this device only. Log in to save it online, or keep a copy as a file.'}</p>
         <div className="row">
           <button type="button" className="btn quiet" onClick={save}>Save a copy</button>
           <label className="btn quiet file" htmlFor="restore">Restore a copy
@@ -103,7 +105,11 @@ export function Plan() {
       {removing && <Confirm title={`Remove ${removing.name}?`} text="The day leaves your plan. Workouts you already logged stay in your history." yes="Remove day"
         onClose={() => setRemoving(null)} onYes={() => { update((d) => ({ ...d, plan: d.plan.filter((x) => x.id !== removing.id) })); setRemoving(null) }} />}
       {incoming && <Confirm title="Replace what is here?" text={`The copy has ${incoming.sessions.length} sessions. It will replace the ${data.sessions.length} on this device.`} yes="Replace"
-        onClose={() => setIncoming(null)} onYes={() => { update(() => incoming); setIncoming(null); setMessage('Your copy is restored.') }} />}
+        onClose={() => setIncoming(null)} onYes={() => { update((d) => {
+          // The copy replaces the account's log too, so sessions it does not hold count as deleted.
+          const ids = new Set(incoming.sessions.map((s) => s.id))
+          return { ...incoming, removed: [...(d.removed ?? []), ...d.sessions.map((s) => s.id)].filter((id) => !ids.has(id)) }
+        }); setIncoming(null); setMessage('Your copy is restored.') }} />}
     </main>
   )
 }

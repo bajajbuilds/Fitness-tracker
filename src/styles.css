@@ -235,3 +235,31 @@ a.video { grid-template-columns: 1fr; } .video b, .video small { display: block;
 @media (max-width: 374px) { nav a { font-size: 12.5px; } }
 @media (max-width: 400px) { .row .btn { padding: 10px 12px; } }
 @media (prefers-reduced-motion: reduce) { .plate { animation: none; } .toggle i, .toggle i::after { transition: none; } }
+
+/* Account */
+.top > div { display: flex; flex: none; }
+.welcome { padding-top: calc(48px + env(safe-area-inset-top)); max-width: 480px; }
+.welcome > p, .profile > p { margin-top: 10px; }
+.auth { display: grid; gap: 16px; margin-top: 24px; }
+.sheet .auth { margin-top: 6px; }
+.auth label { display: grid; gap: 6px; }
+.auth label span { font-weight: 600; }
+.auth .feel { margin: 0; }
+.auth .text { font-size: 17px; }
+.auth-row { display: flex; justify-content: space-between; margin: -8px -12px -6px; }
+.auth-row .link { margin: 0; }
+.auth [role=status]:empty { display: none; }
+.auth .row { margin-top: 4px; }
+.sync { display: flex; align-items: baseline; gap: 10px; }
+.sync i { width: 10px; height: 10px; border-radius: 50%; background: var(--steel); flex: none; }
+.sync.saved i { background: var(--good); } .sync.waiting i, .sync.expired i { background: #c98a2b; }
+.profile .field b { justify-self: end; font-weight: 600; }
+.profile .btn.wide { margin-top: 10px; }
+
+/* Apple Health */
+.health { margin-top: 24px; } .health > .soft { margin-top: 8px; }
+.steps { margin: 6px 0 18px; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 22px; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 4px 12px; }
+.steps li::before { content: counter(s); grid-row: span 3; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--p1); font: 700 20px/1 var(--head); }
+.steps .btn { justify-self: start; margin-top: 8px; }
+.demo-health { display: grid; justify-items: center; } .demo-health .btn { background: #fff; }

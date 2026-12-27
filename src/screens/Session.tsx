@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { zones } from '../data'
+import { HealthButton } from '../Health'
 import { lastTime, longDate, metricOf, num, pointsOf, setsText, cardioMinutes, isClass, tidy } from '../logic'
 import { useStore } from '../store'
 import type { Lift } from '../types'
@@ -49,6 +50,7 @@ export function SessionView({ id }: { id: string }) {
           ))}
         </ul>
       )}
+      <HealthButton session={s} />
       <div className="row">
         <button type="button" className="btn quiet" onClick={() => setAsking(true)}>Delete</button>
         <button type="button" className="btn" onClick={() => go(`/edit/${s.id}`)}>Edit</button>

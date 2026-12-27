@@ -198,5 +198,7 @@ export const readBackup = (text: string): Data => {
   if (!ok) throw new Error('Not a Gym Log backup')
   return { version: 1, plan: d.plan, sessions: d.sessions, draft: d.draft ?? null, rest: d.rest ?? 60,
     ...(d.tips === false ? { tips: false } : {}), ...(d.toured ? { toured: true } : {}),
-    ...(Array.isArray(d.playlists) ? { playlists: d.playlists.filter((p: { url?: unknown }) => typeof p?.url === 'string') } : {}) }
+    ...(Array.isArray(d.playlists) ? { playlists: d.playlists.filter((p: { url?: unknown }) => typeof p?.url === 'string') } : {}),
+    ...(typeof d.name === 'string' && d.name ? { name: d.name.slice(0, 60) } : {}),
+    ...(Array.isArray(d.removed) && d.removed.length ? { removed: d.removed.filter((x: unknown) => typeof x === 'string') } : {}) }
 }

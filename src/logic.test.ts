@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { cardioTypes, classTypes, emptyData, library, starterPlan } from './data'
 import * as L from './logic'
 import { readMusicLink } from './music'
+import * as S from './sync'
 import { champions, videos } from './videos'
-import type { Cardio, ExerciseLog, Lift, SetLog } from './types'
+import type { Cardio, Data, ExerciseLog, Lift, SetLog } from './types'
 
 const set = (w: number | null, r: number | null, done = true): SetLog => ({ w, r, done })
 const log = (name: string, sets: SetLog[], kind: ExerciseLog['kind'] = 'weight'): ExerciseLog =>
@@ -162,5 +163,66 @@ describe('music links', () => {
   it('survive a backup', () => {
     const d = { ...emptyData(), tips: false, toured: true, playlists: [{ id: 'a', name: 'Gym', url: 'https://spotify.link/x' }] }
     expect(L.readBackup(JSON.stringify(d))).toEqual(d)
+  })
+})
+
+describe('accounts', () => {
+  const lift = (id: string, note = ''): Lift => ({ id, type: 'lift', date: '2026-12-20', started: 1, dayId: 'day-1', title: 'T', minutes: 40, hr: null, note, exercises: [] })
+  const online = (d: Data): S.Remote => ({ main: S.mainOf(d), sessions: Object.fromEntries(d.sessions.map((s) => [s.id, JSON.stringify(s)])) })
+  const none: S.Remote = { main: null, sessions: {} }
+  const ids = (d: Data) => d.sessions.map((s) => s.id).sort()
+
+  it('keep what was logged before signing up, and send all of it', () => {
+    const phone = { ...emptyData(), sessions: [lift('a'), lift('b')] }
+    const out = S.merge(phone, null, none)
+    expect(ids(out)).toEqual(['a', 'b'])
+    const c = S.changesSince(out, S.linkTo('u', none))
+    expect(Object.keys(c.set)).toEqual(['a', 'b'])
+    expect(c.main).not.toBeNull()
+    expect(S.nothing(S.changesSince(out, S.afterSending(S.linkTo('u', none), c)))).toBe(true)
+  })
+  it('join two logs without losing either', () => {
+    const remote = online({ ...emptyData(), name: 'Sam', sessions: [lift('a')] })
+    const out = S.merge({ ...emptyData(), sessions: [lift('b')] }, null, remote)
+    expect(ids(out)).toEqual(['a', 'b'])
+    expect(out.name).toBe('Sam')
+    expect(out.plan).toHaveLength(3)
+  })
+  it('keep a day changed on either device when plans first meet', () => {
+    const mine = emptyData(); mine.plan[0].name = 'Mine'
+    expect(S.merge(mine, null, online(emptyData())).plan.map((d) => d.name)).toEqual(['Mine', 'Lower body', 'Full body'])
+    const theirs = emptyData(); theirs.plan[0].name = 'Theirs'
+    const both = S.merge(mine, null, online(theirs)).plan
+    expect(both.map((d) => d.name)).toEqual(['Theirs', 'Lower body', 'Full body', 'Mine'])
+    expect(new Set(both.map((d) => d.id)).size).toBe(4)
+    expect(S.merge(emptyData(), null, online(theirs)).plan[0].name).toBe('Theirs')
+  })
+  it('follow edits and deletions made on another device', () => {
+    const before = { ...emptyData(), sessions: [lift('a'), lift('b')] }
+    const link = S.linkTo('u', online(before))
+    const out = S.merge(before, link, online({ ...before, sessions: [lift('a', 'edited')] }))
+    expect(out.sessions).toEqual([lift('a', 'edited')])
+  })
+  it('let an offline edit win over a deletion or an older copy', () => {
+    const before = { ...emptyData(), sessions: [lift('a'), lift('b')] }
+    const link = S.linkTo('u', online(before))
+    const mine = { ...before, sessions: [lift('a', 'mine'), lift('b', 'mine')] }
+    const out = S.merge(mine, link, online({ ...before, sessions: [lift('a')] }))
+    expect(out.sessions).toEqual(mine.sessions)
+  })
+  it('only delete online what was deleted on purpose', () => {
+    const before = { ...emptyData(), sessions: [lift('a'), lift('b')] }
+    const link = S.linkTo('u', online(before))
+    const lost = { ...before, sessions: [] }
+    expect(S.changesSince(lost, link).del).toEqual([])
+    expect(ids(S.merge(lost, link, online(before)))).toEqual(['a', 'b'])
+    const removed = { ...before, sessions: [lift('b')], removed: ['a'] }
+    expect(ids(S.merge(removed, link, online(before)))).toEqual(['b'])
+    expect(S.changesSince(removed, link).del).toEqual(['a'])
+  })
+  it('ignore a broken record instead of losing the log', () => {
+    const out = S.merge({ ...emptyData(), sessions: [lift('a')] }, null, { main: '{bad', sessions: { x: 'nope', y: '{}' } })
+    expect(ids(out)).toEqual(['a'])
+    expect(out.plan).toHaveLength(3)
   })
 })

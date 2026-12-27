@@ -71,4 +71,8 @@ export interface Data {
   tips?: boolean
   toured?: boolean
   playlists?: Playlist[]
+  /** What to call the person, from their profile. */
+  name?: string
+  /** Sessions deleted here that the account may still hold. */
+  removed?: string[]
 }

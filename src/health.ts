@@ -3,6 +3,8 @@ import type { Session } from './types'
 
 /** A website cannot write to Apple Health, so a shortcut on the phone does it. Its name must match exactly. */
 export const SHORTCUT = 'Gym Log to Health'
+/** Stays off until the signed shortcut is in public/, so nobody is sent to a missing file. */
+export const HEALTH_READY = false
 export const SHORTCUT_FILE = '/Gym%20Log%20to%20Health.shortcut'
 
 /** Apple Health's own names for what each session is. The shortcut has one step for each. */

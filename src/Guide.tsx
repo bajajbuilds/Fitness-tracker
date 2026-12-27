@@ -1,8 +1,10 @@
 import { useState, type ReactNode } from 'react'
+import { HEALTH_READY } from './health'
 import { useStore } from './store'
+import type { Data } from './types'
 import { Icon, Sheet } from './ui'
 
-const steps: { title: string; text: string; picture: ReactNode }[] = [
+const all: { title: string; text: string; picture: ReactNode; health?: true }[] = [
   {
     title: 'Pick a day', text: 'Your plan is already here. Tap Start workout on the next day, or choose another.',
     picture: <div className="demo-next"><b>Day 1: Upper body</b><span className="btn small">Start workout</span></div>,
@@ -31,7 +33,19 @@ const steps: { title: string; text: string; picture: ReactNode }[] = [
     title: 'Bring your music', text: 'Save your Spotify, Amazon Music or Apple Music playlist under Music and open it with one tap.',
     picture: <div className="demo-play"><Icon name="music" /><b>Leg day</b></div>,
   },
+  {
+    health: true, title: 'Send it to Apple Health', text: 'On an iPhone, finish a workout and tap Save to Apple Health. The first time, it shows you how to add a small shortcut. After that it is one tap.',
+    picture: <div className="demo-health"><span className="btn quiet"><Icon name="heart" />Save to Apple Health</span></div>,
+  },
+  {
+    title: 'Take it anywhere', text: 'Log in with your email on another phone or computer and your workouts are there. Your details are under Profile.',
+    picture: <div className="demo-play"><Icon name="person" /><b>Profile</b></div>,
+  },
 ]
+
+const steps = all.filter((s) => !s.health || HEALTH_READY)
+
+const isNew = (d: Data) => !d.toured && !d.sessions.length && !d.draft
 
 export function Tour({ onClose }: { onClose: () => void }) {
   const [i, setI] = useState(0)
@@ -55,8 +69,7 @@ export function Tour({ onClose }: { onClose: () => void }) {
 /** The tour opens by itself once. After that it lives behind the Help button. */
 export function Help() {
   const { data, update } = useStore()
-  const fresh = !data.toured && !data.sessions.length && !data.draft
-  const [open, setOpen] = useState<'menu' | 'tour' | null>(fresh ? 'tour' : null)
+  const [open, setOpen] = useState<'menu' | 'tour' | null>(isNew(data) ? 'tour' : null)
   const tips = data.tips !== false
   return (
     <>

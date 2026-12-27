@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { emptyData } from './data'
 import { readBackup } from './logic'
 import type { Data, Session } from './types'
@@ -20,6 +20,8 @@ const load = (): Data => {
 interface Store {
   data: Data
   saveFailed: boolean
+  /** The newest log, readable between renders. */
+  latest: () => Data
   update: (fn: (d: Data) => Data) => void
   saveSession: (s: Session) => void
   removeSession: (id: string) => void
@@ -30,33 +32,39 @@ export const useStore = () => useContext(Ctx)
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState(load)
   const [saveFailed, setSaveFailed] = useState(false)
-
-  useEffect(() => {
+  const now = useRef(data)
+  const show = (d: Data) => { now.current = d; setData(d) }
+  // Saved straight away, so syncing never gets ahead of what is stored on the device.
+  const update = (fn: (d: Data) => Data) => {
+    const next = fn(now.current)
+    if (next === now.current) return
+    show(next)
     try {
-      localStorage.setItem(KEY, JSON.stringify(data))
+      localStorage.setItem(KEY, JSON.stringify(next))
       setSaveFailed(false)
     } catch {
       setSaveFailed(true)
     }
-  }, [data])
+  }
 
   useEffect(() => {
     // Ask the browser not to clear the log when the phone runs low on space.
     navigator.storage?.persist?.().catch(() => {})
     // Two open tabs must not overwrite each other.
     const sync = (e: StorageEvent) => {
-      if (e.key === KEY && e.newValue) setData(readBackup(e.newValue))
+      if (e.key === KEY && e.newValue) show(readBackup(e.newValue))
     }
     addEventListener('storage', sync)
     return () => removeEventListener('storage', sync)
   }, [])
 
-  const update = (fn: (d: Data) => Data) => setData(fn)
   return (
     <Ctx.Provider value={{
-      data, saveFailed, update,
+      data, saveFailed, update, latest: () => now.current,
       saveSession: (s) => update((d) => ({ ...d, sessions: [...d.sessions.filter((x) => x.id !== s.id), s] })),
-      removeSession: (id) => update((d) => ({ ...d, sessions: d.sessions.filter((x) => x.id !== id) })),
+      removeSession: (id) => update((d) => ({
+        ...d, sessions: d.sessions.filter((x) => x.id !== id), removed: [...(d.removed ?? []).filter((x) => x !== id), id],
+      })),
     }}>
       {children}
     </Ctx.Provider>

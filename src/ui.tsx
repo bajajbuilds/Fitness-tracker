@@ -15,6 +15,8 @@ const paths: Record<string, string> = {
   back: 'M15 5l-7 7 7 7',
   videos: 'M4 6h16v12H4zM10.5 9.5v5l4-2.5z',
   music: 'M9 18V6l10-2v11M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 15a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
+  person: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5',
+  heart: 'M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z',
   help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16.8h.01',
   close: 'M6 6l12 12M18 6L6 18',
   up: 'M6 15l6-6 6 6',
@@ -103,14 +105,14 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   )
 }
 
-export function Confirm({ title, text, yes, onYes, onClose }: {
-  title: string; text: string; yes: string; onYes: () => void; onClose: () => void
+export function Confirm({ title, text, yes, no = 'Keep it', onYes, onClose }: {
+  title: string; text: string; yes: string; no?: string; onYes: () => void; onClose: () => void
 }) {
   return (
     <Sheet title={title} onClose={onClose}>
       <p>{text}</p>
       <div className="row">
-        <button type="button" className="btn quiet" onClick={onClose}>Keep it</button>
+        <button type="button" className="btn quiet" onClick={onClose}>{no}</button>
         <button type="button" className="btn danger" onClick={onYes}>{yes}</button>
       </div>
     </Sheet>
