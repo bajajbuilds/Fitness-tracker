@@ -18,10 +18,10 @@ function Barbell({ sessions, plan }: { sessions: Session[]; plan: PlanDay[] }) {
       aria-label={n ? `A barbell with ${n} ${n === 1 ? 'plate' : 'plates'}, one for each session this week` : 'An empty barbell'}>
       <defs>
         <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f3f5f8" /><stop offset=".45" stopColor="#b9c0ca" /><stop offset="1" stopColor="#737c89" />
+          <stop offset="0" stopColor="#f8f3f4" /><stop offset=".45" stopColor="#d8cdd0" /><stop offset="1" stopColor="#a8979b" />
         </linearGradient>
         <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity=".35" /><stop offset=".3" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".32" />
+          <stop offset="0" stopColor="#fff" stopOpacity=".35" /><stop offset=".3" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#35191f" stopOpacity=".16" />
         </linearGradient>
       </defs>
       <rect x="-20" y="69" width="90" height="12" fill="url(#bar)" />
@@ -72,14 +72,14 @@ export function Home() {
         <section className="next" style={{ background: plate(plan, draft.dayId) }}>
           <p>In progress</p>
           <h2>{draft.title}</h2>
-          <button type="button" className="btn white" onClick={() => go('/log')}>Carry on</button>
+          <button type="button" className="btn" onClick={() => go('/log')}>Carry on</button>
         </section>
       ) : next && (
         <section className="next" style={{ background: plate(plan, next.id) }}>
           <p>Next up</p>
           <h2>{title(next)}</h2>
           <p className="names">{next.exercises.map((e) => e.name).join(', ')}</p>
-          <button type="button" className="btn white" onClick={() => start(next)}>Start workout</button>
+          <button type="button" className="btn" onClick={() => start(next)}>Start workout</button>
         </section>
       )}
 

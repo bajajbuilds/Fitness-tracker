@@ -121,7 +121,7 @@ export function Player({ lift, startAt, onChange, onClose }: {
           <div className="nudge"><button type="button" onClick={() => nudge(-15)}>−15 sec</button><button type="button" onClick={() => nudge(15)}>+15 sec</button></div>
           <div className="who"><p>You did {was.name}, set {prev.i + 1}. Adjust if needed.</p></div>
           {steppers(prev.ex, prev.i, was.sets[prev.i])}
-          <button type="button" className="btn white wide" onClick={() => setPhase({ is: 'ready' })}>Skip rest</button>
+          <button type="button" className="btn wide" onClick={() => setPhase({ is: 'ready' })}>Skip rest</button>
         </>
       ) : (
         <>
@@ -133,8 +133,8 @@ export function Player({ lift, startAt, onChange, onClose }: {
           <div className="time" role="timer">{clock(elapsed)}</div>
           {steppers(at.ex, at.i, shown)}
           {phase.is === 'work'
-            ? <button type="button" className="btn white wide" onClick={done}><Icon name="check" /> Set done</button>
-            : <button type="button" className="btn white wide" onClick={play}><Icon name="play" /> Play</button>}
+            ? <button type="button" className="btn wide" onClick={done}><Icon name="check" /> Set done</button>
+            : <button type="button" className="btn wide" onClick={play}><Icon name="play" /> Play</button>}
         </>
       )}
     </dialog>
