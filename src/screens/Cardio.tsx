@@ -3,7 +3,7 @@ import { cardioTypes, classTypes, uid } from '../data'
 import { cardioMinutes, isClass, today } from '../logic'
 import { useStore } from '../store'
 import type { Cardio } from '../types'
-import { FeelPicker, go, Icon, Stepper, ZoneFields } from '../ui'
+import { FeelPicker, go, Icon, Stepper, Tip, ZoneFields } from '../ui'
 
 export function CardioForm({ initial }: { initial?: Cardio }) {
   const { saveSession } = useStore()
@@ -26,6 +26,7 @@ export function CardioForm({ initial }: { initial?: Cardio }) {
         <button type="button" className="ico" aria-label="Back" onClick={() => history.back()}><Icon name="back" /></button>
         <div><h1>{initial ? `Edit ${initial.title}` : 'Log cardio or a class'}</h1></div>
       </div>
+      <Tip>Classes only need a length. For cardio, add minutes to the zones you worked in.</Tip>
       {[{ name: 'Yoga, Pilates and studio', types: classTypes }, { name: 'Cardio', types: cardioTypes }].map((g) => (
         <section key={g.name}><h3>{g.name}</h3>
           <div className="chips" role="group" aria-label={g.name}>

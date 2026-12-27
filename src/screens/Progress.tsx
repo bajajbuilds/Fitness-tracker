@@ -3,7 +3,7 @@ import { LineChart, WeekBars } from '../charts'
 import { zones } from '../data'
 import { addDays, byTime, changes, historyOf, num, pointsOf, sameName, shortDate, sum, today, weekly, weeks, type Change } from '../logic'
 import { useStore } from '../store'
-import { go } from '../ui'
+import { go, Tip } from '../ui'
 
 const ranges = [{ label: '4 weeks', days: 27 }, { label: '3 months', days: 90 }, { label: 'All', days: 0 }]
 const unitOf = { kg: 'kg', reps: 'reps', sec: 'sec' }
@@ -51,6 +51,7 @@ export function Progress() {
   return (
     <main className="progress">
       <h1>Progress</h1>
+      <Tip>Tap an exercise in the list to see its graph. Touch a graph to see the numbers behind it.</Tip>
       <div className="feel" role="group" aria-label="Time range">
         {ranges.map((r, i) => <button key={r.label} type="button" aria-pressed={i === range} onClick={() => setRange(i)}>{r.label}</button>)}
       </div>

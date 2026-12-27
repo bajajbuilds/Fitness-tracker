@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { ago, blankSet, elapsedMinutes, fillSet, lastTime, logFrom, setsText, suggested, targetText, tidy, today, num } from '../logic'
 import { useStore } from '../store'
 import type { ExerciseLog, Lift, SetLog } from '../types'
-import { Confirm, ExercisePicker, FeelPicker, feelText, go, Icon, NumField, Sheet, Stepper } from '../ui'
+import { Confirm, ExercisePicker, FeelPicker, feelText, go, Icon, NumField, Sheet, Stepper, Tip } from '../ui'
+import { HowTo } from './Videos'
 import { Player } from './Player'
 
 export const patchSet = (l: Lift, exId: string, i: number, set: SetLog): Lift => ({
@@ -22,9 +23,11 @@ function ExerciseCard({ log, lift, onChange, onSwap, onRemove, onPlay }: {
     <article className={`ex${finished ? ' finished' : ''}`}>
       <header>
         <div><h2>{log.name}</h2><p>{targetText(log, log.sets.length)}</p></div>
-        {onPlay && !finished && (
-          <button type="button" className="play" aria-label={`Play ${log.name} with timer`} onClick={onPlay}><Icon name="play" /></button>
-        )}
+        <div className="ex-side"><HowTo name={log.name} />
+          {onPlay && !finished && (
+            <button type="button" className="play" aria-label={`Play ${log.name} with timer`} onClick={onPlay}><Icon name="play" /></button>
+          )}
+        </div>
       </header>
       {last && (
         <p className="last">Last time <b>{setsText(last.log.sets, log.kind)}</b>
@@ -147,6 +150,7 @@ export function Workout() {
           onClick={() => { change((l) => ({ ...l, minutes: l.minutes ?? elapsedMinutes(l.started) })); setSheet('finish') }}>Finish</button>
         <progress max={sets.length || 1} value={done} aria-label="Sets done" />
       </div>
+      <Tip>Grey numbers are from last time, or your target. Tap the tick to use them, or type your own first.</Tip>
       <LiftEditor lift={draft} onChange={change} playable onPlay={setPlaying} />
       <button type="button" className="link danger" onClick={() => setSheet('discard')}>Discard this workout</button>
       {sheet === 'finish' && (

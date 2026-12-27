@@ -4,7 +4,7 @@ import { readBackup, today } from '../logic'
 import { Install } from '../Install'
 import { useStore } from '../store'
 import type { Data, PlanDay, PlanExercise } from '../types'
-import { Confirm, ExercisePicker, Icon, Stepper } from '../ui'
+import { Confirm, ExercisePicker, Icon, Stepper, Tip } from '../ui'
 import { plate } from './Home'
 
 export function Plan() {
@@ -39,6 +39,7 @@ export function Plan() {
   return (
     <main className="plan">
       <h1>Your plan</h1>
+      <Tip>Tap a day to add, remove or reorder its exercises, and to set your targets.</Tip>
       <p className="soft">Changes here apply to your next workout. Past ones stay as they were.</p>
       {data.plan.map((day, n) => (
         <section key={day.id} className="day">

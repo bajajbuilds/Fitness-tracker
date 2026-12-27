@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { feels, library, zones } from './data'
 import { num, parseNum, sameName, sum } from './logic'
+import { useStore } from './store'
 import type { Feel, Kind } from './types'
 
 export const go = (path: string) => { location.hash = path }
@@ -12,6 +13,9 @@ const paths: Record<string, string> = {
   plan: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   back: 'M15 5l-7 7 7 7',
+  videos: 'M4 6h16v12H4zM10.5 9.5v5l4-2.5z',
+  music: 'M9 18V6l10-2v11M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 15a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
+  help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 16.8h.01',
   close: 'M6 6l12 12M18 6L6 18',
   up: 'M6 15l6-6 6 6',
   down: 'M6 9l6 6 6-6',
@@ -25,6 +29,11 @@ export const Icon = ({ name }: { name: string }) =>
       <path d={paths[name]} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
+
+/** A short note at the top of a page. Switched on and off under Help. */
+export function Tip({ children }: { children: ReactNode }) {
+  return useStore().data.tips === false ? null : <p className="page-tip">{children}</p>
+}
 
 export function NumField({ value, onChange, label, hint, id }: {
   value: number | null; onChange: (n: number | null) => void; label: string; hint?: string; id?: string

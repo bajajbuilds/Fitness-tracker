@@ -196,5 +196,7 @@ export const readBackup = (text: string): Data => {
       && (s.type === 'lift' ? Array.isArray(s.exercises) && s.exercises.every((e) => Array.isArray(e.sets))
         : s.type === 'cardio' && Array.isArray(s.zones)))
   if (!ok) throw new Error('Not a Gym Log backup')
-  return { version: 1, plan: d.plan, sessions: d.sessions, draft: d.draft ?? null, rest: d.rest ?? 60 }
+  return { version: 1, plan: d.plan, sessions: d.sessions, draft: d.draft ?? null, rest: d.rest ?? 60,
+    ...(d.tips === false ? { tips: false } : {}), ...(d.toured ? { toured: true } : {}),
+    ...(Array.isArray(d.playlists) ? { playlists: d.playlists.filter((p: { url?: unknown }) => typeof p?.url === 'string') } : {}) }
 }

@@ -1,8 +1,9 @@
 import { cardioMinutes, isClass, longDate, nextDay, startLift, sum, today, weekOf } from '../logic'
+import { Help } from '../Guide'
 import { Install } from '../Install'
 import { useStore } from '../store'
 import type { PlanDay, Session } from '../types'
-import { go, Icon } from '../ui'
+import { go, Tip } from '../ui'
 
 export const plate = (plan: PlanDay[], dayId: string | null) => {
   const i = plan.findIndex((d) => d.id === dayId)
@@ -59,7 +60,7 @@ export function Home() {
     <main className="home">
       <section className="week">
         <div>
-          <p>{longDate(today())}</p>
+          <div className="top"><p>{longDate(today())}</p><Help /></div>
           <h1>{lifts || cardio || classes
             ? [lifts && `${lifts} ${lifts === 1 ? 'workout' : 'workouts'}`, classes && `${classes} ${classes === 1 ? 'class' : 'classes'}`, cardio && `${cardio} min cardio`].filter(Boolean).join(', ') + ' this week'
             : 'Nothing logged yet this week'}</h1>
@@ -67,6 +68,7 @@ export function Home() {
         <Barbell sessions={thisWeek} plan={plan} />
       </section>
 
+      <Tip>Each plate on the bar is one session this week. Start the next day below, or choose another.</Tip>
       <Install dismissable />
 
       {draft ? (
@@ -96,9 +98,6 @@ export function Home() {
         </>}
         <button type="button" className="line" onClick={() => go('/cardio')}><i /><b>Log cardio or a class</b><small>Yoga, Pilates, run</small></button>
       </section>
-      {!sessions.length && !draft && (
-        <p className="tip"><Icon name="plan" /> These days come from your plan. Change them any time under Plan.</p>
-      )}
     </main>
   )
 }

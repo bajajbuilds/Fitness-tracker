@@ -1,3 +1,5 @@
+import type { Playlist } from './music'
+
 /** weight: kg and reps. reps: reps only. time: seconds held. */
 export type Kind = 'weight' | 'reps' | 'time'
 export type Feel = 1 | 2 | 3
@@ -65,4 +67,8 @@ export interface Data {
   sessions: Session[]
   draft: Lift | null
   rest: number
+  /** Page tips are on unless switched off. */
+  tips?: boolean
+  toured?: boolean
+  playlists?: Playlist[]
 }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { cardioTypes, classTypes, emptyData, library, starterPlan } from './data'
 import * as L from './logic'
+import { readMusicLink } from './music'
+import { champions, videos } from './videos'
 import type { Cardio, ExerciseLog, Lift, SetLog } from './types'
 
 const set = (w: number | null, r: number | null, done = true): SetLog => ({ w, r, done })
@@ -130,5 +132,35 @@ describe('classes', () => {
     const [w] = L.weeks([yoga, cardio('2026-01-07', [0, 20, 0, 0, 0])], '2026-01-05', '2026-01-07')
     expect([w.classes, L.sum(w.zones), w.cardio]).toEqual([45, 20, 2])
     expect(L.isClass(JSON.parse(JSON.stringify(yoga)))).toBe(true)
+  })
+})
+
+describe('videos', () => {
+  it('belong to a listed exercise and are well formed', () => {
+    expect(videos.filter((v) => !library.some((x) => x.name === v.name))).toEqual([])
+    expect([...videos, ...champions].filter((v) => !/^[\w-]{11}$/.test(v.id) || !v.who)).toEqual([])
+    expect(new Set(videos.map((v) => v.name)).size).toBe(videos.length)
+  })
+  it('cover every exercise in the starting plan', () => {
+    const names = starterPlan().flatMap((d) => d.exercises.map((e) => e.name))
+    expect(names.filter((n) => !videos.some((v) => v.name === n))).toEqual([])
+  })
+})
+
+describe('music links', () => {
+  it('knows each app and what can play inside the page', () => {
+    expect(readMusicLink('https://open.spotify.com/intl-de/playlist/37i9dQZF1DX76Wlfdnj7AP?si=abc')!.embed).toBe('https://open.spotify.com/embed/playlist/37i9dQZF1DX76Wlfdnj7AP')
+    expect(readMusicLink('Listen to this: https://spotify.link/xyz')).toMatchObject({ service: 'Spotify' })
+    expect(readMusicLink('https://music.apple.com/au/playlist/gym/pl.123')!.embed).toBe('https://embed.music.apple.com/au/playlist/gym/pl.123')
+    expect(readMusicLink('https://music.amazon.com.au/playlists/B07')).toEqual({ service: 'Amazon Music', url: 'https://music.amazon.com.au/playlists/B07' })
+    expect(readMusicLink('music.youtube.com/playlist?list=PL1')!.service).toBe('YouTube Music')
+  })
+  it('refuses anything else', () => {
+    for (const x of ['', 'hello', 'javascript:alert(1)', 'https://evil.com/open.spotify.com/playlist/1', 'https://notspotify.com/x', 'https://open.spotify.com.evil.com/playlist/1'])
+      expect(readMusicLink(x)).toBeNull()
+  })
+  it('survive a backup', () => {
+    const d = { ...emptyData(), tips: false, toured: true, playlists: [{ id: 'a', name: 'Gym', url: 'https://spotify.link/x' }] }
+    expect(L.readBackup(JSON.stringify(d))).toEqual(d)
   })
 })

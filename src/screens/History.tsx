@@ -1,6 +1,6 @@
 import { byTime, longDate, num, shortDate, cardioMinutes, today, weekOf, addDays } from '../logic'
 import { useStore } from '../store'
-import { feelText, go } from '../ui'
+import { feelText, go, Tip } from '../ui'
 import { plate } from './Home'
 
 export function History() {
@@ -12,6 +12,7 @@ export function History() {
   return (
     <main>
       <h1>History</h1>
+      <Tip>Tap any session to see it, fix a number or delete it.</Tip>
       {!list.length && <p className="empty">Every workout you save is kept here, week by week.</p>}
       {groups.map((w) => (
         <section key={w} className="others">
