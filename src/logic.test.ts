@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyData, starterPlan } from './data'
+import { cardioTypes, classTypes, emptyData, library, starterPlan } from './data'
 import * as L from './logic'
 import type { Cardio, ExerciseLog, Lift, SetLog } from './types'
 
@@ -106,5 +106,29 @@ describe('backup', () => {
     expect(L.readBackup(JSON.stringify(d))).toEqual(d)
     expect(() => L.readBackup('{"a":1}')).toThrow()
     expect(() => L.readBackup('{"version":1,"plan":[],"sessions":[{"id":"x"}]}')).toThrow()
+  })
+})
+
+describe('exercise list', () => {
+  it('names each exercise once, because history is matched by name', () => {
+    const names = library.map((x) => x.name.toLowerCase())
+    expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([])
+  })
+  it('holds every exercise in the starting plan, recorded the same way', () => {
+    for (const e of starterPlan().flatMap((d) => d.exercises)) expect(library.find((x) => x.name === e.name)?.kind).toBe(e.kind)
+  })
+  it('does not offer a class as cardio too', () => {
+    expect(classTypes.filter((c) => cardioTypes.includes(c))).toEqual([])
+  })
+})
+
+describe('classes', () => {
+  it('count by length and stay out of the zones', () => {
+    const yoga: Cardio = { ...cardio('2026-01-06', [0, 0, 0, 0, 0]), minutes: 45 }
+    expect(L.isClass(yoga)).toBe(true)
+    expect(L.cardioMinutes(yoga)).toBe(45)
+    const [w] = L.weeks([yoga, cardio('2026-01-07', [0, 20, 0, 0, 0])], '2026-01-05', '2026-01-07')
+    expect([w.classes, L.sum(w.zones), w.cardio]).toEqual([45, 20, 2])
+    expect(L.isClass(JSON.parse(JSON.stringify(yoga)))).toBe(true)
   })
 })

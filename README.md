@@ -2,7 +2,7 @@
 
 A simple gym log. Pick the day, enter kg and reps, tick the set. Each exercise shows what was done last time, so there is always a number to match or beat. No sign-up, no questions, no recommended plans.
 
-- **Workout**: the three days from the original plan, plus one-off workouts and cardio. Any exercise can be swapped for the day.
+- **Workout**: the three days from the original plan, plus one-off workouts, cardio, and classes such as yoga or reformer Pilates. Any exercise can be swapped for the day.
 - **Play** (optional): times the set, counts down the rest, moves to the next set.
 - **Progress**: a written summary, a graph for each exercise by day or by week, workouts per week, minutes in heart rate zones 1 to 5, and average heart rate.
 - **History**: every session, week by week. Tap one to correct or delete it.

@@ -51,6 +51,8 @@ export interface Cardio {
   started: number
   title: string
   zones: number[] // minutes in zones 1 to 5
+  /** Set for a class logged by length alone, such as yoga. The zones are then all 0. */
+  minutes?: number | null
   hr: number | null
   feel?: Feel
   note: string

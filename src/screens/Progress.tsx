@@ -34,6 +34,7 @@ export function Progress() {
   const zoneTotals = zones.map((_, i) => sum(wk.map((w) => w.zones[i])))
   const minutes = sum(zoneTotals)
   const hr = inRange.flatMap((s) => (s.type === 'cardio' && s.hr ? [{ date: s.date, value: s.hr, detail: s.title }] : []))
+  const classMinutes = sum(wk.map((w) => w.classes))
   const lifts = sum(wk.map((w) => w.lifts))
 
   // The summary in words: only what the numbers show.
@@ -43,6 +44,7 @@ export function Progress() {
     `${lifts} ${lifts === 1 ? 'workout' : 'workouts'}${minutes ? ` and ${num(minutes)} minutes of cardio` : ''} since ${shortDate(from)}.`,
     ...up.slice(0, 3).map((c) => `${c.name}: up ${num(c.diff)} ${unitOf[c.metric]}, from ${num(c.first.value)} to ${num(c.latest.value)}.`),
     compared.length > 0 && `${up.length} of ${compared.length} exercises are up on where they started.`,
+    classMinutes > 0 && `${num(classMinutes)} minutes of yoga, Pilates and other classes.`,
     minutes > 0 && `Most cardio was in ${zones[zoneTotals.indexOf(Math.max(...zoneTotals))].name}.`,
   ].filter((x): x is string => !!x)
 
@@ -87,8 +89,11 @@ export function Progress() {
             series={zones.map((z, i) => ({ name: z.name, color: `var(--z${i + 1})`, of: (w) => w.zones[i] }))} />
           <ul className="legend">{zones.map((z, i) => <li key={z.name}><i style={{ background: `var(--z${i + 1})` }} />{z.name} <b>{num(zoneTotals[i])} min</b></li>)}</ul>
         </section>}
-        {hr.length > 1 && <section><h2>Average heart rate</h2><p className="soft">Each cardio session, bpm</p>
-          <LineChart points={hr} unit="bpm" label="Average heart rate for each cardio session" best={false} /></section>}
+        {classMinutes > 0 && <section><h2>Yoga, Pilates and classes</h2><p className="soft">Minutes per week</p>
+          <WeekBars weeks={wk} unit={(n) => `${num(n)} min`} label="Class minutes per week"
+            series={[{ name: 'Classes', color: 'var(--data)', of: (w) => w.classes }]} /></section>}
+        {hr.length > 1 && <section><h2>Average heart rate</h2><p className="soft">Each session, bpm</p>
+          <LineChart points={hr} unit="bpm" label="Average heart rate for each session" best={false} /></section>}
       </>}
     </main>
   )

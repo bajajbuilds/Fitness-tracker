@@ -1,4 +1,4 @@
-import { byTime, longDate, num, shortDate, sum, today, weekOf, addDays } from '../logic'
+import { byTime, longDate, num, shortDate, cardioMinutes, today, weekOf, addDays } from '../logic'
 import { useStore } from '../store'
 import { feelText, go } from '../ui'
 import { plate } from './Home'
@@ -21,7 +21,7 @@ export function History() {
               <i style={{ background: s.type === 'lift' ? plate(data.plan, s.dayId) : undefined }} />
               <b>{s.title}</b>
               <small>{[longDate(s.date),
-                s.type === 'lift' ? `${s.exercises.length} ${s.exercises.length === 1 ? 'exercise' : 'exercises'}` : `${num(sum(s.zones))} min`,
+                s.type === 'lift' ? `${s.exercises.length} ${s.exercises.length === 1 ? 'exercise' : 'exercises'}` : `${num(cardioMinutes(s))} min`,
                 s.feel && `felt ${feelText(s.feel)!.toLowerCase()}`].filter(Boolean).join(', ')}</small>
             </button>
           ))}

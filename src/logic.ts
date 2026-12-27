@@ -1,5 +1,5 @@
 import { uid } from './data'
-import type { Data, ExerciseLog, Kind, Lift, PlanDay, PlanExercise, Session, SetLog } from './types'
+import type { Cardio, Data, ExerciseLog, Kind, Lift, PlanDay, PlanExercise, Session, SetLog } from './types'
 
 // ---- dates (always local, never UTC) ----
 const p2 = (n: number) => String(n).padStart(2, '0')
@@ -63,6 +63,8 @@ export const setsText = (sets: SetLog[], kind: Kind) => {
 // ---- history lookups ----
 const key = (name: string) => name.trim().toLowerCase()
 export const sameName = (a: string, b: string) => key(a) === key(b)
+export const isClass = (s: Session): s is Cardio & { minutes: number | null } => s.type === 'cardio' && s.minutes !== undefined
+export const cardioMinutes = (s: Cardio) => (s.minutes !== undefined ? s.minutes ?? 0 : sum(s.zones))
 export const isLift = (s: Session): s is Lift => s.type === 'lift'
 export const byTime = (a: Session, b: Session) => a.date.localeCompare(b.date) || a.started - b.started
 
@@ -169,7 +171,7 @@ export const changes = (sessions: Session[]): Change[] => {
   }).sort((a, b) => b.times - a.times || a.name.localeCompare(b.name))
 }
 
-export interface Week { start: string; lifts: number; cardio: number; zones: number[] }
+export interface Week { start: string; lifts: number; cardio: number; zones: number[]; classes: number }
 /** Every week from the first to this one, with empty weeks kept so gaps show. */
 export const weeks = (sessions: Session[], from: string, to = today()): Week[] => {
   const out: Week[] = []
@@ -177,6 +179,7 @@ export const weeks = (sessions: Session[], from: string, to = today()): Week[] =
     const inWeek = sessions.filter((s) => weekOf(s.date) === w)
     const cardio = inWeek.flatMap((s) => (s.type === 'cardio' ? [s] : []))
     out.push({
+      classes: sum(cardio.filter(isClass).map(cardioMinutes)),
       start: w, lifts: inWeek.length - cardio.length, cardio: cardio.length,
       zones: [0, 1, 2, 3, 4].map((z) => sum(cardio.map((c) => c.zones[z] ?? 0))),
     })

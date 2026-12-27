@@ -1,4 +1,4 @@
-import { longDate, nextDay, startLift, sum, today, weekOf } from '../logic'
+import { cardioMinutes, isClass, longDate, nextDay, startLift, sum, today, weekOf } from '../logic'
 import { Install } from '../Install'
 import { useStore } from '../store'
 import type { PlanDay, Session } from '../types'
@@ -47,7 +47,8 @@ export function Home() {
   const { plan, sessions, draft } = data
   const thisWeek = sessions.filter((s) => weekOf(s.date) === weekOf(today())).sort((a, b) => a.date.localeCompare(b.date) || a.started - b.started)
   const lifts = thisWeek.filter((s) => s.type === 'lift').length
-  const cardio = sum(thisWeek.map((s) => (s.type === 'cardio' ? sum(s.zones) : 0)))
+  const cardio = sum(thisWeek.map((s) => (s.type === 'cardio' && !isClass(s) ? cardioMinutes(s) : 0)))
+  const classes = thisWeek.filter(isClass).length
   const next = nextDay(plan, sessions)
   const title = (d: PlanDay) => `Day ${plan.indexOf(d) + 1}: ${d.name}`
   const start = (d: PlanDay | null) => {
@@ -59,8 +60,8 @@ export function Home() {
       <section className="week">
         <div>
           <p>{longDate(today())}</p>
-          <h1>{lifts || cardio
-            ? [lifts && `${lifts} ${lifts === 1 ? 'workout' : 'workouts'}`, cardio && `${cardio} min cardio`].filter(Boolean).join(', ') + ' this week'
+          <h1>{lifts || cardio || classes
+            ? [lifts && `${lifts} ${lifts === 1 ? 'workout' : 'workouts'}`, classes && `${classes} ${classes === 1 ? 'class' : 'classes'}`, cardio && `${cardio} min cardio`].filter(Boolean).join(', ') + ' this week'
             : 'Nothing logged yet this week'}</h1>
         </div>
         <Barbell sessions={thisWeek} plan={plan} />
@@ -93,7 +94,7 @@ export function Home() {
           ))}
           <button type="button" className="line" onClick={() => start(null)}><i /><b>Other workout</b><small>Pick as you go</small></button>
         </>}
-        <button type="button" className="line" onClick={() => go('/cardio')}><i /><b>Log cardio</b><small>Time, heart rate, zones</small></button>
+        <button type="button" className="line" onClick={() => go('/cardio')}><i /><b>Log cardio or a class</b><small>Yoga, Pilates, run</small></button>
       </section>
       {!sessions.length && !draft && (
         <p className="tip"><Icon name="plan" /> These days come from your plan. Change them any time under Plan.</p>

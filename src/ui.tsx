@@ -119,31 +119,36 @@ export function ExercisePicker({ title, like, onPick, onClose }: {
   const found = library.filter((x) => !(like && sameName(x.name, like))
     && (x.name + ' ' + x.group).toLowerCase().includes(text.toLowerCase()))
   const groups = [...new Set(found.map((x) => x.group))].sort((a, b) => Number(b === home) - Number(a === home))
+  const [opened, setOpened] = useState<string | undefined>(home)
   const exact = library.some((x) => sameName(x.name, text))
+  // Matches come first. Typing something new shows the add button straight away.
+  const own = text && !exact && (
+    <div className="own">
+      <div className="feel" role="group" aria-label="What to record">
+        {([['weight', 'kg and reps'], ['reps', 'Reps only'], ['time', 'Seconds']] as const).map(([k, l]) => (
+          <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}>{l}</button>
+        ))}
+      </div>
+      <button type="button" className="btn" onClick={() => onPick(text, kind)}>Add “{text}”</button>
+    </div>
+  )
   return (
     <Sheet title={title} onClose={onClose}>
       <input id="find-exercise" className="text" type="text" placeholder="Search or type your own" aria-label="Search or type your own exercise"
         value={q} onChange={(e) => setQ(e.target.value)} />
-      {text && !exact && (
-        <div className="own">
-          <div className="feel" role="group" aria-label="What to record">
-            {([['weight', 'kg and reps'], ['reps', 'Reps only'], ['time', 'Seconds']] as const).map(([k, l]) => (
-              <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}>{l}</button>
-            ))}
-          </div>
-          <button type="button" className="btn" onClick={() => onPick(text, kind)}>Add “{text}”</button>
-        </div>
-      )}
+      {!found.length && own}
       <div className="pick">
         {groups.map((g) => (
           <section key={g}>
-            <h3>{g}</h3>
-            {found.filter((x) => x.group === g).map((x) => (
+            <button type="button" className="group" aria-expanded={!!text || opened === g} onClick={() => setOpened(opened === g ? undefined : g)}>
+              <b>{g}</b><small>{found.filter((x) => x.group === g).length}</small><Icon name={text || opened === g ? 'up' : 'down'} /></button>
+            {(text || opened === g) && found.filter((x) => x.group === g).map((x) => (
               <button key={x.name} type="button" onClick={() => onPick(x.name, x.kind)}>{x.name}</button>
             ))}
           </section>
         ))}
       </div>
+      {found.length > 0 && own}
     </Sheet>
   )
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { zones } from '../data'
-import { lastTime, longDate, metricOf, num, pointsOf, setsText, sum, tidy } from '../logic'
+import { lastTime, longDate, metricOf, num, pointsOf, setsText, cardioMinutes, isClass, tidy } from '../logic'
 import { useStore } from '../store'
 import type { Lift } from '../types'
 import { Confirm, feelText, go, Icon } from '../ui'
@@ -13,7 +13,7 @@ export function SessionView({ id }: { id: string }) {
   const s = data.sessions.find((x) => x.id === id)
   if (!s) return <main><h1>That session is gone</h1><button type="button" className="btn" onClick={() => go('/history')}>See history</button></main>
   const facts = [
-    s.type === 'lift' ? s.minutes && `${num(s.minutes)} min` : `${num(sum(s.zones))} min`,
+    s.type === 'lift' ? s.minutes && `${num(s.minutes)} min` : `${num(cardioMinutes(s))} min`,
     s.hr && `${num(s.hr)} bpm average`, s.feel && `Felt ${feelText(s.feel)!.toLowerCase()}`,
   ].filter(Boolean)
   return (
@@ -42,7 +42,7 @@ export function SessionView({ id }: { id: string }) {
             )
           })}
         </ul>
-      ) : (
+      ) : !isClass(s) && (
         <ul className="recap">
           {zones.map((z, i) => s.zones[i] > 0 && (
             <li key={z.name}><div><b>{z.name}</b><span>{z.hint}</span></div><em>{num(s.zones[i])} min</em></li>
